@@ -585,7 +585,11 @@ static FfxErrorCode frameinterpolationRelease(FfxFrameInterpolationContext_Priva
     return FFX_OK;
 }
 
-static void scheduleDispatch(FfxFrameInterpolationContext_Private* context, const FfxPipelineState* pipeline, uint32_t dispatchX, uint32_t dispatchY)
+static void scheduleDispatch(FfxFrameInterpolationContext_Private* context,
+                             const FfxPipelineState* pipeline,
+                             uint32_t dispatchX,
+                             uint32_t dispatchY,
+                             const FfxConstantBuffer* frameConstants = nullptr)
 {
     FfxComputeJobDescription jobDescriptor = {};
 
@@ -629,7 +633,9 @@ static void scheduleDispatch(FfxFrameInterpolationContext_Private* context, cons
 #ifdef FFX_DEBUG
         wcscpy_s(jobDescriptor.cbNames[currentRootConstantIndex], pipeline->constantBufferBindings[currentRootConstantIndex].name);
 #endif
-        jobDescriptor.cbs[currentRootConstantIndex] = context->constantBuffers[pipeline->constantBufferBindings[currentRootConstantIndex].resourceIdentifier];
+        const uint32_t id = pipeline->constantBufferBindings[currentRootConstantIndex].resourceIdentifier;
+        jobDescriptor.cbs[currentRootConstantIndex] =
+            (frameConstants && id == FFX_FRAMEINTERPOLATION_CONSTANTBUFFER_IDENTIFIER) ? *frameConstants : context->constantBuffers[id];
     }
 
     for (uint32_t currentUnorderedAccessViewIndex = 0; currentUnorderedAccessViewIndex < pipeline->uavBufferCount; ++currentUnorderedAccessViewIndex)
@@ -1012,8 +1018,6 @@ FFX_API FfxErrorCode ffxFrameInterpolationDispatch(FfxFrameInterpolationContext*
     const bool bFrameID_Decreased   = params->frameID < contextPrivate->previousFrameID;
     const bool bFrameID_Skipped     = (params->frameID - contextPrivate->previousFrameID) > 1;
     const bool bDisjointFrameID     = bFrameID_Decreased || bFrameID_Skipped;
-    contextPrivate->previousFrameID = params->frameID;
-    contextPrivate->dispatchCount++;
 
     contextPrivate->constants.renderSize[0]         = params->renderSize.width;
     contextPrivate->constants.renderSize[1]         = params->renderSize.height;
@@ -1077,11 +1081,22 @@ FFX_API FfxErrorCode ffxFrameInterpolationDispatch(FfxFrameInterpolationContext*
     contextPrivate->renderDescription.upscaleSize               = params->displaySize;
     setupDeviceDepthToViewSpaceDepthParams(contextPrivate, renderDesc, &contextPrivate->constants);
 
-    contextPrivate->contextDescription.backendInterface.fpStageConstantBufferDataFunc(
-        &contextPrivate->contextDescription.backendInterface,
-        &contextPrivate->constants,
-        sizeof(contextPrivate->constants),
-        &contextPrivate->constantBuffers[FFX_FRAMEINTERPOLATION_CONSTANTBUFFER_IDENTIFIER]);
+    auto& backend = contextPrivate->contextDescription.backendInterface;
+    FFX_VALIDATE(backend.fpStageConstantBufferDataFunc(
+        &backend, &contextPrivate->constants, sizeof(contextPrivate->constants),
+        &contextPrivate->constantBuffers[FFX_FRAMEINTERPOLATION_CONSTANTBUFFER_IDENTIFIER]));
+
+    const bool bExecutePreparationPasses = !contextPrivate->constants.Reset;
+    FfxConstantBuffer secondaryBuffer = {};
+    if (FFX_FRAMEINTERPOLATION_OPTION_SPLIT_GAME_MOTION && bExecutePreparationPasses)
+    {
+        FrameInterpolationConstants secondary = contextPrivate->constants;
+        secondary.Mode = 1;
+        FFX_VALIDATE(backend.fpStageConstantBufferDataFunc(&backend, &secondary, sizeof(secondary), &secondaryBuffer));
+    }
+
+    contextPrivate->previousFrameID = params->frameID;
+    contextPrivate->dispatchCount++;
 
     if (contextPrivate->constants.HUDLessAttachedFactor == 1)
     {
@@ -1157,8 +1172,6 @@ FFX_API FfxErrorCode ffxFrameInterpolationDispatch(FfxFrameInterpolationContext*
 
     uint32_t opticalFlowDispatchSizeX = uint32_t(params->displaySize.width / float(params->opticalFlowBlockSize) + 7) / 8;
     uint32_t opticalFlowDispatchSizeY = uint32_t(params->displaySize.height / float(params->opticalFlowBlockSize) + 7) / 8;
-
-    const bool bExecutePreparationPasses = (false == contextPrivate->constants.Reset);
 
     // Schedule work for the interpolation command list
     {
@@ -1249,6 +1262,11 @@ FFX_API FfxErrorCode ffxFrameInterpolationDispatch(FfxFrameInterpolationContext*
 
             scheduleDispatch(contextPrivate, &contextPrivate->pipelineFiReconstructPreviousDepth, renderDispatchSizeX, renderDispatchSizeY);
             scheduleDispatch(contextPrivate, &contextPrivate->pipelineFiGameMotionVectorField, renderDispatchSizeX, renderDispatchSizeY);
+            if (FFX_FRAMEINTERPOLATION_OPTION_SPLIT_GAME_MOTION)
+            {
+                // Secondary trails count primary hits across workgroups.
+                scheduleDispatch(contextPrivate, &contextPrivate->pipelineFiGameMotionVectorField, renderDispatchSizeX, renderDispatchSizeY, &secondaryBuffer);
+            }
 
             scheduleDispatchGameVectorFieldInpaintingPyramid();
 

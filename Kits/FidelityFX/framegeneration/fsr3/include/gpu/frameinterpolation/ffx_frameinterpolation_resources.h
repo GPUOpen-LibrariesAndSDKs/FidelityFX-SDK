@@ -23,6 +23,11 @@
 #ifndef FFX_FRAMEINTERPOLATION_RESOURCES_H
 #define FFX_FRAMEINTERPOLATION_RESOURCES_H
 
+// Enable for both host and shaders to finish primary writes before tracing secondary motion.
+#ifndef FFX_FRAMEINTERPOLATION_OPTION_SPLIT_GAME_MOTION
+#define FFX_FRAMEINTERPOLATION_OPTION_SPLIT_GAME_MOTION 0
+#endif
+
 #if defined(FFX_CPU) || defined(FFX_GPU)
 #define FFX_FRAMEINTERPOLATION_RESOURCE_IDENTIFIER_NULL                                         0
 #define FFX_FRAMEINTERPOLATION_RESOURCE_IDENTIFIER_OUTPUT                                       1

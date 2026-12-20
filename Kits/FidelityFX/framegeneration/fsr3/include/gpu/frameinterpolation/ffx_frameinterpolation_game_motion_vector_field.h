@@ -51,17 +51,16 @@ void computeGameFieldMvs(FfxInt32x2 iPxPos)
     const FfxFloat32 fViewSpaceDepth = ConvertFromDeviceDepthToViewSpace(fDepthSample);
     const FfxUInt32 uHighPriorityFactorPrimary = getPriorityFactorFromViewSpaceDepth(fViewSpaceDepth);
 
-    // pixel position in current frame + Game Motion Vector -> pixel position in previous frame
-    FfxFloat32x3 prevBackbufferCol = SamplePreviousBackbuffer(fUvInInterpolationRect+ fGameMotionVector * fUvLetterBoxScale).xyz; //returns color of current frame's pixel in previous frame buffer
-    FfxFloat32x3 curBackbufferCol  = SampleCurrentBackbuffer(fUvInInterpolationRect).xyz; // returns color of current frame's pixel in current frame buffer
-    FfxFloat32   prevLuma          = 0.001f + RawRGBToLuminance(prevBackbufferCol);
-    FfxFloat32   currLuma          = 0.001f + RawRGBToLuminance(curBackbufferCol);
-
-    FfxUInt32 uLowPriorityFactor = FfxUInt32(ffxRound(ffxPow(MinDividedByMax(prevLuma, currLuma), 1.0f / 1.0f) * PRIORITY_LOW_MAX))
-    * FfxUInt32(IsUvInside(fUvInInterpolationRect + fGameMotionVector * fUvLetterBoxScale));
-
-    // Update primary motion vectors
+    if (!FFX_FRAMEINTERPOLATION_OPTION_SPLIT_GAME_MOTION || Mode == 0)
     {
+        FfxFloat32x3 prevBackbufferCol = SamplePreviousBackbuffer(fUvInInterpolationRect + fGameMotionVector * fUvLetterBoxScale).xyz;
+        FfxFloat32x3 curBackbufferCol  = SampleCurrentBackbuffer(fUvInInterpolationRect).xyz;
+        FfxFloat32   prevLuma          = 0.001f + RawRGBToLuminance(prevBackbufferCol);
+        FfxFloat32   currLuma          = 0.001f + RawRGBToLuminance(curBackbufferCol);
+
+        const FfxUInt32 uLowPriorityFactor = FfxUInt32(ffxRound(ffxPow(MinDividedByMax(prevLuma, currLuma), 1.0f / 1.0f) * PRIORITY_LOW_MAX))
+            * FfxUInt32(IsUvInside(fUvInInterpolationRect + fGameMotionVector * fUvLetterBoxScale));
+
         const FfxUInt32x2 packedVectorPrimary = PackVectorFieldEntries(true, uHighPriorityFactorPrimary, uLowPriorityFactor, fMotionVectorHalf);
 
         BilinearSamplingData bilinearInfo = GetBilinearSamplingData(fInterpolatedLocationUv, RenderSize());
@@ -75,6 +74,9 @@ void computeGameFieldMvs(FfxInt32x2 iPxPos)
                 UpdateGameMotionVectorField(iSamplePos, packedVectorPrimary);
             }
         }
+
+        if (FFX_FRAMEINTERPOLATION_OPTION_SPLIT_GAME_MOTION)
+            return;
     }
 
     // Update secondary vectors
@@ -97,7 +99,7 @@ void computeGameFieldMvs(FfxInt32x2 iPxPos)
             FfxUInt32 uHighPriorityFactorSecondary = ffxMax(1, PRIORITY_HIGH_MAX - uHighPriorityFactorPrimary);
 
             const FfxFloat32x2 fToCenter = normalize(FfxFloat32x2(0.5f, 0.5f) - fSecondaryLocationUv);
-            uLowPriorityFactor = FfxUInt32(ffxMax(0.0f, dot(fToCenter, fStepMv)) * PRIORITY_LOW_MAX);
+            const FfxUInt32 uLowPriorityFactor = FfxUInt32(ffxMax(0.0f, dot(fToCenter, fStepMv)) * PRIORITY_LOW_MAX);
             const FfxUInt32x2 packedVectorSecondary = PackVectorFieldEntries(false, uHighPriorityFactorSecondary, uLowPriorityFactor, fMotionVectorHalf);
 
             // Only write secondary mvs to single bilinear location
