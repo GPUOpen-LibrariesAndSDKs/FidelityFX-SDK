@@ -106,7 +106,9 @@ FfxFloat32 ComputeMinimumDifference(FfxInt32x2 iPxPos, SampleSet fSet0, SampleSe
                 fMinDiff = (abs(fDiff) < abs(fMinDiff)) ? fDiff : fMinDiff;
 
                 a += FfxInt32(fSet0.fSamples[a] < fSet1.fSamples[b]);
-                b += FfxInt32(fSet0.fSamples[a] >= fSet1.fSamples[b]);
+                if (a < SHADING_CHANGE_SET_SIZE) {
+                    b += FfxInt32(fSet0.fSamples[a] >= fSet1.fSamples[b]);
+                }
             }
             else
             {
