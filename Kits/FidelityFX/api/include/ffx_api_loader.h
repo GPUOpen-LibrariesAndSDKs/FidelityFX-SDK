@@ -44,7 +44,7 @@ typedef struct ffxFunctions {
 #if defined(_GAMING_XBOX) || defined(_WINDOWS) || defined(PLATFORM_WINDOWS)
 #include <libloaderapi.h>
 #else
-#pragma error "Unsupported ffx API platform"
+#include <dlfcn.h>
 #endif // #if defined(_GAMING_XBOX) || defined(_WINDOWS) || defined(PLATFORM_WINDOWS)
 
 static inline void ffxLoadFunctions(ffxFunctions* pOutFunctions, void* module)
@@ -58,5 +58,11 @@ static inline void ffxLoadFunctions(ffxFunctions* pOutFunctions, void* module)
     pOutFunctions->Configure      = (PfnFfxConfigure)GetProcAddress((HMODULE)module, "ffxConfigure");
     pOutFunctions->Query          = (PfnFfxQuery)GetProcAddress((HMODULE)module, "ffxQuery");
     pOutFunctions->Dispatch       = (PfnFfxDispatch)GetProcAddress((HMODULE)module, "ffxDispatch");
+#else
+    pOutFunctions->CreateContext  = (PfnFfxCreateContext)dlsym(module, "ffxCreateContext");
+    pOutFunctions->DestroyContext = (PfnFfxDestroyContext)dlsym(module, "ffxDestroyContext");
+    pOutFunctions->Configure      = (PfnFfxConfigure)dlsym(module, "ffxConfigure");
+    pOutFunctions->Query          = (PfnFfxQuery)dlsym(module, "ffxQuery");
+    pOutFunctions->Dispatch       = (PfnFfxDispatch)dlsym(module, "ffxDispatch");
 #endif // #if defined(_GAMING_XBOX) || defined(_WINDOWS) || defined(PLATFORM_WINDOWS)
 }

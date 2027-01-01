@@ -26,7 +26,11 @@
 extern "C" {
 #endif  // #if defined(__cplusplus)
 
+#if defined(_GAMING_XBOX) || defined(_WINDOWS) || defined(PLATFORM_WINDOWS)
 #define FFX_API_ENTRY __declspec(dllexport)
+#else
+#define FFX_API_ENTRY __attribute__((visibility("default")))
+#endif
 
 #include <stdint.h>
 

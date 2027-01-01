@@ -28,6 +28,10 @@
     #endif
 #include <windows.h>  // required for OutputDebugString()
 
+#if !defined(_MSC_VER)
+#include <cwchar>
+#endif
+
 #elif defined(_GAMING_XBOX_SCARLETT)
 #include <d3d12_xs.h>
 #include <d3dx12_xs.h>
@@ -71,8 +75,8 @@ void ffxPrintMessage(uint32_t type, const wchar_t* message)
     }
     
 #else
-    FFX_UNUSED(type);
-    FFX_UNUSED(message);
+    static_cast<void>(type);
+    static_cast<void>(message);
 #endif // defined(_GAMING_XBOX) || defined(_WINDOWS)
     return;
 }
