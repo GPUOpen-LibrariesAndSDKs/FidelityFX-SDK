@@ -46,12 +46,37 @@ FFX_API_ENTRY ffxReturnCode_t ffxConfigure(ffxContext*, const ffxConfigureDescHe
 
 FFX_API_ENTRY ffxReturnCode_t ffxQuery(ffxContext*, ffxQueryDescHeader* header)
 {
-    if (!header || header->type != FFX_API_QUERY_DESC_TYPE_GET_VERSIONS)
+    if (!header)
+        return FFX_API_RETURN_ERROR_UNKNOWN_DESCTYPE;
+
+    if (header->type == FFX_API_QUERY_DESC_TYPE_DENOISER_GPU_MEMORY_USAGE)
+    {
+        auto* desc = reinterpret_cast<ffxQueryDescDenoiserGetGPUMemoryUsage*>(header);
+        if (!desc->device || !desc->gpuMemoryUsage)
+            return FFX_API_RETURN_ERROR_PARAMETER;
+
+        const auto* device = static_cast<const VkDeviceContext*>(desc->device);
+        if (device->vkDevice != reinterpret_cast<VkDevice>(static_cast<uintptr_t>(0x1234)) ||
+            device->vkPhysicalDevice != reinterpret_cast<VkPhysicalDevice>(static_cast<uintptr_t>(0x5678)) ||
+            !device->vkDeviceProcAddr)
+        {
+            return FFX_API_RETURN_ERROR_PARAMETER;
+        }
+
+        desc->gpuMemoryUsage->totalUsageInBytes = 4096;
+        return FFX_API_RETURN_OK;
+    }
+
+    if (header->type != FFX_API_QUERY_DESC_TYPE_GET_VERSIONS)
         return FFX_API_RETURN_ERROR_UNKNOWN_DESCTYPE;
 
     auto* desc = reinterpret_cast<ffxQueryDescGetVersions*>(header);
-    if (desc->createDescType != FFX_API_CREATE_CONTEXT_DESC_TYPE_DENOISER || !desc->device || !desc->outputCount)
+    if ((desc->createDescType != FFX_API_CREATE_CONTEXT_DESC_TYPE_DENOISER &&
+         desc->createDescType != FFX_API_QUERY_DESC_TYPE_DENOISER_GPU_MEMORY_USAGE) ||
+        !desc->device || !desc->outputCount)
+    {
         return FFX_API_RETURN_ERROR_PARAMETER;
+    }
 
     const auto* device = static_cast<const VkDeviceContext*>(desc->device);
     if (device->vkDevice != reinterpret_cast<VkDevice>(static_cast<uintptr_t>(0x1234)) ||

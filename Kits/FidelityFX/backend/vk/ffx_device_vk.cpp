@@ -55,6 +55,12 @@ void* GetDevice(const ffxApiHeader* desc)
             return queryDesc->device;
         }
 #endif //#if defined(FFX_UPSCALER)
+#if defined(FFX_DENOISER)
+        case FFX_API_QUERY_DESC_TYPE_DENOISER_GPU_MEMORY_USAGE:
+        {
+            return reinterpret_cast<const ffxQueryDescDenoiserGetGPUMemoryUsage*>(it)->device;
+        }
+#endif //#if defined(FFX_DENOISER)
         case FFX_API_CREATE_CONTEXT_DESC_TYPE_BACKEND_VK:
         {
             ffxCreateBackendVKDesc* backendDesc = const_cast<ffxCreateBackendVKDesc*>(reinterpret_cast<const ffxCreateBackendVKDesc*>(it));

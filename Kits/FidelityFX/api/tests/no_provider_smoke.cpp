@@ -92,11 +92,21 @@ int main(int argc, char** argv)
     ok = Check(functions.Query(nullptr, &versionQuery.header) == FFX_API_RETURN_OK, "version query failed") && ok;
     ok = Check(count == (expectProvider ? 1u : 0u), "unexpected version query count") && ok;
 
+    FfxApiEffectMemoryUsage memoryUsage{};
+    ffxQueryDescDenoiserGetGPUMemoryUsage memoryQuery{};
+    memoryQuery.header.type = FFX_API_QUERY_DESC_TYPE_DENOISER_GPU_MEMORY_USAGE;
+    memoryQuery.device = &deviceContext;
+    memoryQuery.gpuMemoryUsage = &memoryUsage;
+    const ffxReturnCode_t memoryResult = functions.Query(nullptr, &memoryQuery.header);
+    ok = Check(memoryResult == (expectProvider ? FFX_API_RETURN_OK : FFX_API_RETURN_NO_PROVIDER),
+               "unexpected denoiser memory query result") && ok;
+
     if (expectProvider)
     {
         ok = Check(versionId == 0x80000001, "unexpected external provider version ID") && ok;
         ok = Check(versionName && std::strcmp(versionName, "Vulkan test provider") == 0,
                    "unexpected external provider version name") && ok;
+        ok = Check(memoryUsage.totalUsageInBytes == 4096, "unexpected external provider memory usage") && ok;
     }
     else
     {
