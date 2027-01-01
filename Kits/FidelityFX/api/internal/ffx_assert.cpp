@@ -73,9 +73,9 @@ bool ffxAssertReport(const char* file, int32_t line, const char* condition, cons
     free(tempBuf);
 
 #else
-    FFX_UNUSED(line);
-    FFX_UNUSED(condition);
-    FFX_UNUSED(message);
+    static_cast<void>(line);
+    static_cast<void>(condition);
+    static_cast<void>(message);
 #endif
 
     return true;

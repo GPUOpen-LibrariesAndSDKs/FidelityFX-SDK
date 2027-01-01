@@ -527,6 +527,7 @@ typedef struct ffxQueryDescDenoiserGetGPUMemoryUsage
 
     /// A pointer to the device.
     /// * DX12: pointer to ID3D12Device.
+    /// * Vulkan: pointer to VkDeviceContext containing both the physical and logical device handles; not a raw VkDevice.
     void* device;
 
     /// Maximum size that rendering will be performed at.

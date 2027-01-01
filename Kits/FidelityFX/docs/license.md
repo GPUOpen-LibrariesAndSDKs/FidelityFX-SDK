@@ -447,6 +447,7 @@ These source files
 - `Kits\FidelityFX\api\internal\ffx_object_management.cpp`
 - `Kits\FidelityFX\api\internal\ffx_object_management.h`
 - `Kits\FidelityFX\api\internal\ffx_provider.h`
+- `Kits\FidelityFX\api\internal\ffx_provider_default.cpp`
 - `Kits\FidelityFX\api\internal\ffx_query_fallback.cpp`
 - `Kits\FidelityFX\api\internal\ffx_util.h`
 - `Kits\FidelityFX\api\internal\gpu\ffx_common_types.h`
@@ -456,11 +457,17 @@ These source files
 - `Kits\FidelityFX\api\internal\gpu\ffx_core_hlsl.h`
 - `Kits\FidelityFX\api\internal\gpu\ffx_core_portability.h`
 - `Kits\FidelityFX\api\internal\gpu\ffx_core.h`
+- `Kits\FidelityFX\api\internal\vk\ffx_provider_external.cpp`
+- `Kits\FidelityFX\api\internal\vk\ffx_provider_external.h`
+- `Kits\FidelityFX\api\tests\fake_denoiser_provider_vk.cpp`
+- `Kits\FidelityFX\api\tests\no_provider_smoke.cpp`
+- `Kits\FidelityFX\api\tests\public_headers_smoke.c`
 - `Kits\FidelityFX\backend\dx12\d3dx12.h`
 - `Kits\FidelityFX\backend\dx12\ffx_backends_dx12.cpp`
 - `Kits\FidelityFX\backend\dx12\ffx_dx12.cpp`
 - `Kits\FidelityFX\backend\dx12\ffx_dx12.h`
 - `Kits\FidelityFX\backend\vk\ffx_backends_vk.cpp`
+- `Kits\FidelityFX\backend\vk\ffx_device_vk.cpp`
 - `Kits\FidelityFX\backend\vk\ffx_vk.cpp`
 - `Kits\FidelityFX\backend\vk\ffx_vk.h`
 - `Kits\FidelityFX\denoisers\include\ffx_denoiser.h`

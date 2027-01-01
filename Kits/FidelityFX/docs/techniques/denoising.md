@@ -76,6 +76,8 @@ It improves visual quality by reducing noise in rendered frames while preserving
     - [5.5.1. Example: BRDF lookup table](#551-example-brdf-lookup-table)
     - [5.5.2. Example: BRDF Approximation](#552-example-brdf-approximation)
 - [6. Requirements](#6-requirements)
+  - [6.1. Platform availability](#61-platform-availability)
+  - [6.2. Native Vulkan loader validation](#62-native-vulkan-loader-validation)
 - [7. Version history](#7-version-history)
 - [8. See also](#8-see-also)
 
@@ -1186,6 +1188,32 @@ float3 specularAlbedo = ApproximateBRDF(F0, alpha, NoV);
 - AMD FSR™ Ray Regeneration requires an AMD Radeon™ RX 9000 Series GPU or later.
 - DirectX® 12 + Shader Model 6.6
 - Windows® 11
+
+### 6.1. Platform availability
+
+In FidelityFX SDK v2.4.0, AMD FSR™ Ray Regeneration denoising is available only with DirectX® 12. No AMD Vulkan denoiser provider ships in v2.4.0, so the native Vulkan loader does not provide runtime denoising support. When no provider is available, version discovery reports zero versions and operations that require a denoiser provider return `FFX_API_RETURN_NO_PROVIDER`.
+
+A future Vulkan denoiser provider must match the platform Vulkan SDK ABI and export the public `ffxFunctions` ABI used by the loader.
+
+### 6.2. Native Vulkan loader validation
+
+The standalone CMake project in [`Kits/FidelityFX/api`](../../api/) builds the native Vulkan loader and its smoke tests without building the full SDK. On native Linux, install CMake, a C/C++ compiler, and your distribution's Vulkan development headers/package before configuring. From the repository root, configure, build, and run the tests with GCC:
+
+```bash
+cmake -S Kits/FidelityFX/api -B /tmp/opencode/ffx-vk-gcc -D CMAKE_C_COMPILER=gcc -D CMAKE_CXX_COMPILER=g++
+cmake --build /tmp/opencode/ffx-vk-gcc -j4
+ctest --test-dir /tmp/opencode/ffx-vk-gcc --output-on-failure
+```
+
+Or use Clang:
+
+```bash
+cmake -S Kits/FidelityFX/api -B /tmp/opencode/ffx-vk-clang -D CMAKE_C_COMPILER=clang -D CMAKE_CXX_COMPILER=clang++
+cmake --build /tmp/opencode/ffx-vk-clang -j4
+ctest --test-dir /tmp/opencode/ffx-vk-clang --output-on-failure
+```
+
+The loader is written to `lib/libamd_fidelityfx_loader_vk.so` relative to the chosen build directory (for example, `/tmp/opencode/ffx-vk-gcc/lib/libamd_fidelityfx_loader_vk.so`). The `public_headers` test compiles and runs a minimal C consumer of the public headers. The `external_provider` test uses a fake Vulkan denoiser provider to validate discovery, public-ABI forwarding, and denoiser memory-query device routing. The fake provider is a test fixture, not an AMD denoiser implementation; these tests do not execute denoising on a real GPU. The `no_provider` test verifies graceful behavior when no provider is installed.
 
 ## 7. Version history
 

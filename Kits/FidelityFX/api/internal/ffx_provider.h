@@ -29,6 +29,31 @@
 #include <optional>
 #include <span>
 
+#if !defined(_MSC_VER)
+#include <cwchar>
+#include <cstring>
+
+#if defined(_WIN32)
+#include <malloc.h>
+#else
+#include <alloca.h>
+
+#define _TRUNCATE ((size_t)-1)
+#define swprintf_s swprintf
+
+static inline int strncpy_s(char* destination, size_t destinationSize, const char* source, size_t count)
+{
+    if (!destination || !source || destinationSize == 0)
+        return 1;
+
+    const size_t copyCount = count == _TRUNCATE ? destinationSize - 1 : (count < destinationSize ? count : destinationSize - 1);
+    std::memcpy(destination, source, copyCount);
+    destination[copyCount] = '\0';
+    return 0;
+}
+#endif
+#endif
+
 class ffxProvider
 {
 public:
@@ -87,6 +112,12 @@ struct InternalContextHeader
 {
     ffxProvider* provider;
 };
+
+#if defined(FFX_BACKEND_DX12)
+#include "dx12/ffx_provider_external.h"
+#elif defined(FFX_BACKEND_VK)
+#include "vk/ffx_provider_external.h"
+#endif
 
 inline ffxProvider* GetAssociatedProvider(ffxContext context)
 {
