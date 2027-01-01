@@ -399,6 +399,11 @@ uint32_t findMemoryTypeIndex(VkPhysicalDevice physicalDevice, VkMemoryRequiremen
             if (requestedProperties == VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT && (memProperties.memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT))
                 continue;
 
+            // the last fitting type wins, and some drivers (Mesa) list those that bypass the caches of the GPU last, so skip these slow types
+            if (memProperties.memoryTypes[i].propertyFlags & ~requestedProperties &
+                (VK_MEMORY_PROPERTY_DEVICE_COHERENT_BIT_AMD | VK_MEMORY_PROPERTY_DEVICE_UNCACHED_BIT_AMD | VK_MEMORY_PROPERTY_PROTECTED_BIT))
+                continue;
+
             bestCandidate = i;
             outProperties = memProperties.memoryTypes[i].propertyFlags;
 
