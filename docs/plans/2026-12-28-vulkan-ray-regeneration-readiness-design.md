@@ -1,7 +1,7 @@
 # Vulkan Ray Regeneration readiness
 
-**Issue:** GPUOpen-LibrariesAndSDKs/FidelityFX-SDK#228  
-**Status:** approved for implementation planning  
+**Issue:** GPUOpen-LibrariesAndSDKs/FidelityFX-SDK#228
+**Status:** approved for implementation planning
 **Date:** 2026-12-28
 
 ## Goal
