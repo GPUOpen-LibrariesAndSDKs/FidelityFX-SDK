@@ -1197,10 +1197,10 @@ A future Vulkan denoiser provider must match the platform Vulkan SDK ABI and exp
 
 ### 6.2. Native Vulkan loader validation
 
-The standalone CMake project in [`Kits/FidelityFX/api`](../../api/) builds the native Vulkan loader and its smoke tests without building the full SDK. From the repository root, configure, build, and run the tests with GCC:
+The standalone CMake project in [`Kits/FidelityFX/api`](../../api/) builds the native Vulkan loader and its smoke tests without building the full SDK. On native Linux, install CMake, a C/C++ compiler, and your distribution's Vulkan development headers/package before configuring. From the repository root, configure, build, and run the tests with GCC:
 
 ```bash
-cmake -S Kits/FidelityFX/api -B /tmp/opencode/ffx-vk-gcc -D CMAKE_CXX_COMPILER=g++
+cmake -S Kits/FidelityFX/api -B /tmp/opencode/ffx-vk-gcc -D CMAKE_C_COMPILER=gcc -D CMAKE_CXX_COMPILER=g++
 cmake --build /tmp/opencode/ffx-vk-gcc -j4
 ctest --test-dir /tmp/opencode/ffx-vk-gcc --output-on-failure
 ```
@@ -1208,12 +1208,12 @@ ctest --test-dir /tmp/opencode/ffx-vk-gcc --output-on-failure
 Or use Clang:
 
 ```bash
-cmake -S Kits/FidelityFX/api -B /tmp/opencode/ffx-vk-clang -D CMAKE_CXX_COMPILER=clang++
+cmake -S Kits/FidelityFX/api -B /tmp/opencode/ffx-vk-clang -D CMAKE_C_COMPILER=clang -D CMAKE_CXX_COMPILER=clang++
 cmake --build /tmp/opencode/ffx-vk-clang -j4
 ctest --test-dir /tmp/opencode/ffx-vk-clang --output-on-failure
 ```
 
-The `external_provider` test uses a fake Vulkan denoiser provider to validate discovery, public-ABI forwarding, and denoiser memory-query device routing. The fake provider is a test fixture, not an AMD denoiser implementation; these tests do not execute denoising on a real GPU. The `no_provider` test verifies graceful behavior when no provider is installed.
+The loader is written to `lib/libamd_fidelityfx_loader_vk.so` relative to the chosen build directory (for example, `/tmp/opencode/ffx-vk-gcc/lib/libamd_fidelityfx_loader_vk.so`). The `public_headers` test compiles and runs a minimal C consumer of the public headers. The `external_provider` test uses a fake Vulkan denoiser provider to validate discovery, public-ABI forwarding, and denoiser memory-query device routing. The fake provider is a test fixture, not an AMD denoiser implementation; these tests do not execute denoising on a real GPU. The `no_provider` test verifies graceful behavior when no provider is installed.
 
 ## 7. Version history
 

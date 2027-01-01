@@ -1,8 +1,11 @@
 cmake_minimum_required(VERSION 3.15)
-project(ffx_api_vk_loader LANGUAGES CXX)
+project(ffx_api_vk_loader LANGUAGES C CXX)
 
 include(CTest)
 
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -40,6 +43,10 @@ target_include_directories(no_provider_smoke PRIVATE ${Vulkan_INCLUDE_DIRS})
 target_link_libraries(no_provider_smoke PRIVATE ${CMAKE_DL_LIBS})
 set_target_properties(no_provider_smoke PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
+add_executable(public_headers_smoke tests/public_headers_smoke.c)
+target_include_directories(public_headers_smoke PRIVATE include ../denoisers/include ${Vulkan_INCLUDE_DIRS})
+set_target_properties(public_headers_smoke PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
 if(BUILD_TESTING)
     file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/no-provider")
 
@@ -52,4 +59,6 @@ if(BUILD_TESTING)
         COMMAND no_provider_smoke external_provider $<TARGET_FILE:amd_fidelityfx_loader_vk>)
     set_tests_properties(external_provider PROPERTIES
         ENVIRONMENT "LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}/provider")
+
+    add_test(NAME public_headers COMMAND public_headers_smoke)
 endif()
