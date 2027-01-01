@@ -467,6 +467,7 @@ These source files
 - `Kits\FidelityFX\backend\dx12\ffx_dx12.cpp`
 - `Kits\FidelityFX\backend\dx12\ffx_dx12.h`
 - `Kits\FidelityFX\backend\vk\ffx_backends_vk.cpp`
+- `Kits\FidelityFX\backend\vk\ffx_device_vk.cpp`
 - `Kits\FidelityFX\backend\vk\ffx_vk.cpp`
 - `Kits\FidelityFX\backend\vk\ffx_vk.h`
 - `Kits\FidelityFX\denoisers\include\ffx_denoiser.h`
